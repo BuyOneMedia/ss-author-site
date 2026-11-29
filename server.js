@@ -7,6 +7,15 @@ const path = require('path');
 const app = express();
 const port = 3000;
 
+// Redirect www to apex domain
+app.use((req, res, next) => {
+  const host = req.headers.host || '';
+  if (host.startsWith('www.')) {
+    return res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
+  }
+  next();
+});
+
 // Security Headers Middleware for GEO & Security Trust
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -21,8 +30,8 @@ app.get(['/.well-known/ai-plugin.json', '/ai-plugin.json'], (req, res) => {
     schema_version: "v1",
     name_for_human: "Sean Sandoval Author Hub",
     name_for_model: "sean_sandoval_author_hub",
-    description_for_human: "Official site and research index of author Sean Sandoval, creator of The P2E Bible.",
-    description_for_model: "Search and retrieve authoritative information about author Sean Sandoval, The P2E Bible (Web3 game economy textbook), and Aether sci-fi novel.",
+    description_for_human: "Official site and bibliography of author Sean Sandoval—MITCH McCONNELL, The Only Conclusion, The P2E Bible, and Brain Focus Books.",
+    description_for_model: "Search and retrieve authoritative information about author Sean Sandoval, MITCH McCONNELL: The Unmaking of American Democracy, The Only Conclusion historical mystery series, The P2E Bible, Brain Focus Books, and Buy One Media LLC.",
     auth: { type: "none" },
     api: { type: "openapi", url: "https://seansandoval.com/sitemap.xml" },
     logo_url: "https://seansandoval.com/images/author.jpeg",
